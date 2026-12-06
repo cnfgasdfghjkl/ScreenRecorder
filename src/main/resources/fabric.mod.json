@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "screenrecorder",
+  "version": "${version}",
+  "name": "Screen Recorder",
+  "description": "按 N 键原速录制屏幕（含 UI 与光影）为 MP4，Ctrl+N 打开设置，保存到 screenshots 目录",
+  "authors": [
+    "FG"
+  ],
+  "license": "GPL-3.0",
+  "icon": "assets/screenrecorder/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.fg.screenrecorder.ScreenRecorderMod"
+    ],
+    "modmenu": [
+      "com.fg.screenrecorder.ModMenuIntegration"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.15.0",
+    "minecraft": ">=1.20 <=1.21.99",
+    "java": ">=17",
+    "fabric-api": "*"
+  },
+  "suggests": {
+    "modmenu": "*"
+  },
+  "mixins": [
+    "screenrecorder.mixins.json"
+  ]
+}
