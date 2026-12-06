@@ -21,6 +21,7 @@ public class ScreenRecorderMod implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        I18n.detect();
         config = ModConfig.load();
 
         // 1.1.0: 不再用 WorldRenderEvents.LAST（那时 HUD/UI/光影还没合成）
@@ -57,33 +58,25 @@ public class ScreenRecorderMod implements ClientModInitializer {
             if (file != null && file.exists()) {
                 long sizeKB = file.length() / 1024;
                 mc.inGameHud.getChatHud().addMessage(
-                    Text.literal("§a[录屏] §f录制结束 §7(" + recorder.getFrameCount()
-                        + "帧, " + sizeKB + "KB)§f 已保存: §b" + file.getName())
+                    Text.literal(I18n.stopMsg(recorder.getFrameCount(), sizeKB, file.getName()))
                 );
             } else {
-                mc.inGameHud.getChatHud().addMessage(
-                    Text.literal("§c[录屏] §f录制结束，但输出文件未找到")
-                );
+                mc.inGameHud.getChatHud().addMessage(Text.literal(I18n.notFound()));
             }
         } else {
             boolean started = recorder.start(config.getTargetHeight(), config.getFps(), config);
             if (started) {
                 String audioInfo = "";
-                if (config.isRecordAudio()) audioInfo += " 游戏声音";
-                if (config.isRecordMic()) audioInfo += " 麦克风";
-                if (audioInfo.isEmpty()) audioInfo = " 无音频";
+                if (config.isRecordAudio()) audioInfo += I18n.audioGame();
+                if (config.isRecordMic()) audioInfo += I18n.audioMic();
+                if (audioInfo.isEmpty()) audioInfo = I18n.audioNone();
                 mc.inGameHud.getChatHud().addMessage(
-                    Text.literal("§a[录屏] §f开始录制(含UI) §7(" + config.getResolution()
-                        + ", " + config.getFps() + "fps, 原速," + audioInfo + ")§f 保存到 screenshots，按 §bN §f停止")
+                    Text.literal(I18n.startMsg(config.getResolution(), config.getFps(), audioInfo))
                 );
             } else {
                 String err = recorder.getFfmpegError();
-                mc.inGameHud.getChatHud().addMessage(
-                    Text.literal("§c[录屏] §f启动失败！" + (err.isEmpty() ? "" : err))
-                );
-                mc.inGameHud.getChatHud().addMessage(
-                    Text.literal("§7提示：需要安装 ffmpeg。PC 端直接装 ffmpeg；安卓 Termux 执行 pkg install ffmpeg")
-                );
+                mc.inGameHud.getChatHud().addMessage(Text.literal(I18n.fail(err)));
+                mc.inGameHud.getChatHud().addMessage(Text.literal(I18n.ffmpegTip()));
             }
         }
     }

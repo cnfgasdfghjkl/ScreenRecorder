@@ -2,6 +2,14 @@
 
 All notable changes to Screen Recorder are documented here. This project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.1.1] - 2026-12-07
+
+### Fixed
+- **Audio recording no longer fails with "output file not found"**: FFmpeg's stderr is now continuously drained; previously, enabling game audio or microphone filled the stderr pipe buffer, blocked FFmpeg, and prevented the MP4 from being written. Single-audio mode also now maps video and audio streams explicitly.
+
+### Added
+- **Automatic Chinese/English UI**: The settings screen and chat messages now follow the Minecraft language setting (`options.txt lang:`). Chinese (`zh*`) shows Chinese; all other languages show English.
+
 ## [1.1.0] - 2026-12-06
 
 ### Added

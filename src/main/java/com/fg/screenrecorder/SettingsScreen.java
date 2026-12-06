@@ -5,16 +5,13 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.text.Text;
 
-/**
- * 录屏设置界面（Ctrl+N 打开）
- * 画质选择 + 帧率选择，点击按钮循环切换
- */
+/** 录屏设置界面（Ctrl+N 打开）。1.1.1: 按 Minecraft 语言自动中/英切换。 */
 public class SettingsScreen extends Screen {
     private final Screen parent;
     private final ModConfig config;
 
     public SettingsScreen(Screen parent, ModConfig config) {
-        super(Text.literal("录屏设置"));
+        super(Text.literal(I18n.title()));
         this.parent = parent;
         this.config = config;
     }
@@ -26,49 +23,44 @@ public class SettingsScreen extends Screen {
         int btnH = 20;
         int gap = 4;
 
-        // 画质按钮
         this.addDrawableChild(ButtonWidget.builder(
-            Text.literal("画质: " + config.getResolution()),
+            Text.literal(I18n.quality(config.getResolution())),
             btn -> {
                 config.nextResolution();
-                btn.setMessage(Text.literal("画质: " + config.getResolution()));
+                btn.setMessage(Text.literal(I18n.quality(config.getResolution())));
             }
         ).dimensions(centerX - 100, y, 200, btnH).build());
         y += btnH + gap;
 
-        // 帧率按钮
         this.addDrawableChild(ButtonWidget.builder(
-            Text.literal("帧率: " + config.getFps() + " fps"),
+            Text.literal(I18n.fps(config.getFps())),
             btn -> {
                 config.nextFps();
-                btn.setMessage(Text.literal("帧率: " + config.getFps() + " fps"));
+                btn.setMessage(Text.literal(I18n.fps(config.getFps())));
             }
         ).dimensions(centerX - 100, y, 200, btnH).build());
         y += btnH + gap;
 
-        // 系统音频（游戏声音）
         this.addDrawableChild(ButtonWidget.builder(
-            Text.literal("录制游戏声音: " + (config.isRecordAudio() ? "§a开" : "§c关")),
+            Text.literal(I18n.gameAudio(config.isRecordAudio())),
             btn -> {
                 config.toggleRecordAudio();
-                btn.setMessage(Text.literal("录制游戏声音: " + (config.isRecordAudio() ? "§a开" : "§c关")));
+                btn.setMessage(Text.literal(I18n.gameAudio(config.isRecordAudio())));
             }
         ).dimensions(centerX - 100, y, 200, btnH).build());
         y += btnH + gap;
 
-        // 麦克风
         this.addDrawableChild(ButtonWidget.builder(
-            Text.literal("录制麦克风: " + (config.isRecordMic() ? "§a开" : "§c关")),
+            Text.literal(I18n.mic(config.isRecordMic())),
             btn -> {
                 config.toggleRecordMic();
-                btn.setMessage(Text.literal("录制麦克风: " + (config.isRecordMic() ? "§a开" : "§c关")));
+                btn.setMessage(Text.literal(I18n.mic(config.isRecordMic())));
             }
         ).dimensions(centerX - 100, y, 200, btnH).build());
         y += btnH + gap + 8;
 
-        // 保存并返回
         this.addDrawableChild(ButtonWidget.builder(
-            Text.literal("保存并返回"),
+            Text.literal(I18n.saveBack()),
             btn -> {
                 config.save();
                 this.client.setScreen(parent);
@@ -76,9 +68,8 @@ public class SettingsScreen extends Screen {
         ).dimensions(centerX - 100, y, 200, btnH).build());
         y += btnH + gap;
 
-        // 取消
         this.addDrawableChild(ButtonWidget.builder(
-            Text.literal("取消"),
+            Text.literal(I18n.cancel()),
             btn -> this.client.setScreen(parent)
         ).dimensions(centerX - 100, y, 200, btnH).build());
     }
@@ -88,21 +79,18 @@ public class SettingsScreen extends Screen {
         renderBackgroundCompat(context, mouseX, mouseY, delta);
         super.render(context, mouseX, mouseY, delta);
         context.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2, 20, 0xFFFFFF);
-        context.drawCenteredTextWithShadow(this.textRenderer,
-            Text.literal("§7点击按钮循环切换选项"),
+        context.drawCenteredTextWithShadow(this.textRenderer, Text.literal(I18n.hint()),
             this.width / 2, this.height / 2 - 72, 0xAAAAAA);
     }
 
-    /** 跨版本兼容：1.20.1 用 renderBackground(DrawContext)，1.20.2+ 用四参数版本 */
+    /** 跨版本兼容：1.20.1 用单参数，1.20.2+/1.21 用四参数 */
     private void renderBackgroundCompat(DrawContext context, int mouseX, int mouseY, float delta) {
         try {
-            // 尝试四参数版本（1.20.2+ / 1.21）
             java.lang.reflect.Method m = Screen.class.getMethod("renderBackground",
                 DrawContext.class, int.class, int.class, float.class);
             m.invoke(this, context, mouseX, mouseY, delta);
         } catch (NoSuchMethodException e) {
             try {
-                // 回退单参数版本（1.20.1）
                 java.lang.reflect.Method m = Screen.class.getMethod("renderBackground", DrawContext.class);
                 m.invoke(this, context);
             } catch (Exception ignored) {}
@@ -110,7 +98,5 @@ public class SettingsScreen extends Screen {
     }
 
     @Override
-    public boolean shouldPause() {
-        return true;
-    }
+    public boolean shouldPause() { return true; }
 }

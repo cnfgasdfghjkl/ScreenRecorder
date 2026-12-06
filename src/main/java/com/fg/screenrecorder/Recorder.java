@@ -133,6 +133,9 @@ public class Recorder {
             String dev = needGame ? gameDev : micDev;
             setup.inputArgs.add("-f"); setup.inputArgs.add(format);
             setup.inputArgs.add("-i"); setup.inputArgs.add(dev);
+            // 1.1.1: 单路音频也必须显式 map 视频+音频，否则 ffmpeg 可能选错流导致无输出
+            setup.outputArgs.add("-map"); setup.outputArgs.add("0:v");
+            setup.outputArgs.add("-map"); setup.outputArgs.add("1:a");
         }
         // 音频编码
         setup.outputArgs.add("-c:a"); setup.outputArgs.add("aac");
@@ -210,6 +213,20 @@ public class Recorder {
             ProcessBuilder pb = new ProcessBuilder(cmd);
             pb.redirectErrorStream(false);
             ffmpegProcess = pb.start();
+            // 1.1.1: 持续排空 ffmpeg 的 stderr。开音频后 ffmpeg 会往错误流写大量警告，
+            // 若不读取，管道缓冲区填满会阻塞 ffmpeg，导致 MP4 永远不生成（"未找到输出文件"）。
+            final Process fp = ffmpegProcess;
+            new Thread(() -> {
+                try (java.io.InputStream err = fp.getErrorStream();
+                     java.io.BufferedReader br = new java.io.BufferedReader(new java.io.InputStreamReader(err))) {
+                    String line;
+                    StringBuilder sb = new StringBuilder();
+                    while ((line = br.readLine()) != null) {
+                        if (sb.length() < 4000) sb.append(line).append('\n');
+                        ffmpegError = sb.toString().trim();   // 保留最近的错误便于诊断
+                    }
+                } catch (Exception ignored) {}
+            }, "ffmpeg-stderr").start();
             ffmpegStdin = new BufferedOutputStream(ffmpegProcess.getOutputStream());
             recording = true;
             startTime = System.currentTimeMillis();
